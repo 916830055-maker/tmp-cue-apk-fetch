@@ -15,10 +15,10 @@ jobs:
           UA="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
           curl -sSL -m 300 -A "$UA" -o cue.xapk "https://d.apkpure.net/b/APK/ai.manus.agents?version=latest"
           ls -l cue.xapk
-          curl -sSL -m 120 -o APKEditor.jar https://github.com/REAndroid/APKEditor/releases/latest/download/APKEditor.jar
+          curl -sSL -m 120 -o APKEditor.jar https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar
           ls -l APKEditor.jar
           java -jar APKEditor.jar m -i cue.xapk -o Cue-universal.apk > merge.log 2>&1 || true
-          tail -30 merge.log
+          tail -40 merge.log
           ls -l Cue-universal.apk || true
           test -f Cue-universal.apk && unzip -l Cue-universal.apk | head -20 > verify.txt || echo missing > verify.txt
           cat verify.txt
@@ -27,7 +27,6 @@ jobs:
         with:
           tag_name: apk
           files: |
-            cue.xapk
             Cue-universal.apk
             merge.log
             verify.txt
