@@ -1,0 +1,31 @@
+name: probe
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Probe
+        run: |
+          {
+            echo "== api.pureapk"
+            curl -sS -m 40 -A "Mozilla/5.0" -w "\nHTTP:%{http_code} SIZE:%{size_download}\n" "https://api.pureapk.com/m/v3/cms/app_version?hl=en-US&package_name=ai.manus.agents" | head -c 3000
+            echo
+            echo "== d.apkpure"
+            curl -sSL -m 90 -A "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" -o /tmp/a.apk -w "HTTP:%{http_code} SIZE:%{size_download} URL:%{url_effective}\n" "https://d.apkpure.net/b/APK/ai.manus.agents?version=latest"
+            file /tmp/a.apk || true
+            head -c 300 /tmp/a.apk || true
+            echo
+            echo "== apkcombo"
+            curl -sS -m 40 -o /tmp/c.html -w "HTTP:%{http_code} SIZE:%{size_download}\n" "https://apkcombo.com/cue-by-manus/ai.manus.agents/download/apk"
+          } > log.txt 2>&1
+          cat log.txt
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: probe
+          files: log.txt
